@@ -84,5 +84,3 @@ body:
       options:
         - label: 同じ内容の Issue が既に存在しないことを確認しました。
           required: true
-        - label: 再現手順を記載しました。
-          required: true

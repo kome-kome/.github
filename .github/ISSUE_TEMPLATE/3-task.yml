@@ -84,7 +84,5 @@ body:
       options:
         - label: "この Issue は単独で着手できる粒度です"
           required: false
-        - label: "完了条件を記載しました"
-          required: true
         - label: "必要な依存関係を記載しました"
           required: false

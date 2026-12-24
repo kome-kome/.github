@@ -10,14 +10,33 @@
 - 行動規範
 - セキュリティポリシー
 - サポート情報
+- ラベルの定義と同期ワークフロー
 
 ## Issue テンプレート
 
-- Bug Report
-- Feature Request
-- Task
-- Documentation
-- Question
+- 🐛 バグ報告
+- ✨ 機能要望
+- 🛠 タスク
+- 📝 ドキュメント
+- ❓ 質問
+
+リポジトリ側に独自の `.github/ISSUE_TEMPLATE/` がある場合は、そちらが優先され、ここのテンプレートは使われません。
+
+## ラベルの同期
+
+共通で使うラベルは [`.github/labels.json`](.github/labels.json) で定義しています。`main` ブランチの `labels.json` を変更すると、全リポジトリへ自動で同期されます。
+
+新しいリポジトリを作っただけでは同期されません。作成後に、次の手順で手動実行してください。
+
+1. このリポジトリの Actions タブで「Sync labels」を開く
+2. 「Run workflow」を押す
+3. 対象リポジトリ名を入力して実行する（空欄なら全リポジトリ）
+
+全リポジトリへの同期には、シークレット `LABEL_SYNC_TOKEN` の登録が必要です。設定方法は [`sync-labels.yml`](.github/workflows/sync-labels.yml) の先頭を参照してください。
+
+## 設定ファイルの自動チェック
+
+Pull Request を作成すると「Validate config」が動き、Issue テンプレート・ワークフロー・`labels.json` の書式と、テンプレートで使うラベルが `labels.json` に定義されているかを確認します。
 
 ## 方針
 
