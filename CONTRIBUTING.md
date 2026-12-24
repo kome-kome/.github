@@ -23,3 +23,4 @@ feature/add-issue-template
 fix/login-error
 docs/update-readme
 chore/cleanup-config
+```
