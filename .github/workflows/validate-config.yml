@@ -1,0 +1,55 @@
+name: Validate config
+
+# Issue テンプレート・ワークフロー・labels.json の書き間違いを検出する。
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# bash を明示すると pipefail が有効になり、パイプ途中の失敗も検出できる
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHECK: pipx run check-jsonschema==0.40.0
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Issue テンプレートの書式
+        run: |
+          $CHECK --builtin-schema vendor.github-issue-forms .github/ISSUE_TEMPLATE/[0-9]*.yml
+          $CHECK --builtin-schema vendor.github-issue-config .github/ISSUE_TEMPLATE/config.yml
+
+      - name: ワークフローの書式
+        if: ${{ !cancelled() }}
+        run: $CHECK --builtin-schema vendor.github-workflows .github/workflows/*.yml
+
+      - name: labels.json の書式
+        if: ${{ !cancelled() }}
+        run: |
+          # GitHub の制約: 色は # なしの 6 桁 16 進数、説明は 100 文字以内
+          jq -r '.[] | select(
+              ((.name // "") == "")
+              or ((.color // "") | test("^[0-9a-fA-F]{6}$") | not)
+              or ((.description // "") | length > 100)
+            ) | "::error file=.github/labels.json::不正なラベル定義: \(tojson)"' \
+            .github/labels.json | tee invalid.txt
+          test ! -s invalid.txt
+
+      - name: テンプレートのラベルが labels.json にあるか
+        if: ${{ !cancelled() }}
+        run: |
+          jq -r '.[].name' .github/labels.json | sort -u > defined.txt
+          yq -N '.labels[]' .github/ISSUE_TEMPLATE/[0-9]*.yml | sort -u > used.txt
+          comm -13 defined.txt used.txt \
+            | sed 's/^/::error::labels.json に未定義のラベル: /' | tee undefined.txt
+          test ! -s undefined.txt
